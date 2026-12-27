@@ -1,0 +1,10 @@
+name: pullsafe-ci
+services:
+  db:
+    image: postgres:${PG_TAG:-17}
+    environment:
+      POSTGRES_PASSWORD: not-a-real-password
+    volumes:
+      - data:${PG_MOUNT:-/var/lib/postgresql/data}
+volumes:
+  data:

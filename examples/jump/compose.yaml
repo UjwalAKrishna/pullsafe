@@ -1,0 +1,23 @@
+services:
+  app:
+    image: ghcr.io/example/app:2.4.0
+    depends_on: [db, orders, sessions]
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  orders:
+    image: mongo:8.0
+    volumes:
+      - orders:/data/db
+
+  sessions:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:
+  orders:

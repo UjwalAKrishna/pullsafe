@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:latest
+    volumes:
+      - ./data:/var/lib/postgresql/data
+
+  shop:
+    image: mysql:8
+    volumes:
+      - shop:/var/lib/mysql
+
+volumes:
+  shop:

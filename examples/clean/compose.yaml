@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:${POSTGRES_MAJOR:-17}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  search:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.9
+    volumes:
+      - search:/usr/share/elasticsearch/data
+
+volumes:
+  pgdata:
+  search:

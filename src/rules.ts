@@ -43,7 +43,7 @@ export const RULES = {
     engine: "postgres",
     applies: "image 18 and later",
     summary:
-      "With no database in the new location and a mount at /var/lib/postgresql/data, the entrypoint reports an unused mount and stops.",
+      "With no database in the new location, but old data or a mount at /var/lib/postgresql/data, the entrypoint prints an error and stops.",
     source:
       "https://github.com/docker-library/postgres/blob/master/docker-entrypoint.sh",
   },

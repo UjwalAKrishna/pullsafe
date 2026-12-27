@@ -17,9 +17,11 @@ export function runCli(
   args: string[],
   options: { cwd?: string; stdin?: string; env?: NodeJS.ProcessEnv } = {},
 ): Promise<Result> {
+  // The test runner sets FORCE_COLOR for its children on some platforms.
+  const { NO_COLOR, FORCE_COLOR, ...inherited } = process.env;
   const spawnOptions: SpawnOptions = {
     cwd: options.cwd,
-    env: { ...process.env, NO_COLOR: "", FORCE_COLOR: "", ...options.env },
+    env: { ...inherited, ...options.env },
     stdio: ["pipe", "pipe", "pipe"],
   };
   return new Promise((resolve, reject) => {

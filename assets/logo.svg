@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" width="300" height="80" role="img" aria-labelledby="t">
+  <title id="t">pullsafe</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path stroke="#7a8794" d="M40 12v26M30 29l10 10 10-10"/>
+    <path stroke="#5a8f0e" d="M12 50h56"/>
+    <path stroke="#7a8794" d="M18 62c0 9 44 9 44 0"/>
+  </g>
+  <text x="90" y="54" textLength="196" lengthAdjust="spacingAndGlyphs" font-family="ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="42" font-weight="700" fill="#7a8794">pull<tspan fill="#5a8f0e">safe</tspan></text>
+</svg>

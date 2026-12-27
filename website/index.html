@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pullsafe: check database upgrades before docker compose pull</title>
+<meta name="description" content="Command line check that warns when docker compose pull would jump a database to a new major version, or leave its data on a path the new image does not use.">
+<link rel="canonical" href="https://pullsafe-cli.pages.dev/">
+<meta name="theme-color" content="#06080a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f9f3" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="pullsafe: check database upgrades before docker compose pull">
+<meta property="og:description" content="Know before docker compose pull breaks a database.">
+<meta property="og:url" content="https://pullsafe-cli.pages.dev/">
+<meta property="og:image" content="https://pullsafe-cli.pages.dev/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="pullsafe reporting a PostgreSQL jump from 17.6 to 18 and an unused volume mount">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pullsafe: check database upgrades before docker compose pull">
+<meta name="twitter:description" content="Know before docker compose pull breaks a database.">
+<meta name="twitter:image" content="https://pullsafe-cli.pages.dev/og-preview.png">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="terminal-player.css?v=1">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "pullsafe",
+  "description": "Command line check that warns before docker compose pull jumps a database major version or strands its data directory.",
+  "url": "https://pullsafe-cli.pages.dev/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Linux, macOS, Windows",
+  "softwareRequirements": "Node.js 22 or later",
+  "softwareVersion": "1.0.0",
+  "license": "https://opensource.org/license/mit",
+  "codeRepository": "https://github.com/UjwalAKrishna/pullsafe",
+  "author": { "@type": "Person", "name": "Ujwal A Krishna" },
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"><i class="grid"></i><i class="glow one"></i><i class="glow two"></i><i class="glow three"></i></div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg?v=1" alt="pullsafe" width="135" height="36"></a>
+    <nav aria-label="Primary">
+      <a href="#paths">Data paths</a>
+      <a href="#features">Checks</a>
+      <a href="#install">Use it</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-gh" href="https://github.com/UjwalAKrishna/pullsafe">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div>
+        <h1 id="hero-title">Know before a pull <span class="grad">breaks a database.</span></h1>
+        <p class="lede">A tag like <code>postgres:latest</code> or <code>mysql:8</code> can move to a new release series overnight. pullsafe reads your compose file and tells you which databases would jump, and how the vendor says to do it.</p>
+        <div class="ring pill">
+          <div class="command">
+            <span class="dollar" aria-hidden="true">$</span>
+            <pre><code id="hero-command">npx pullsafe</code></pre>
+            <button type="button" class="copy" data-copy="hero-command" aria-label="Copy the install command">Copy</button>
+          </div>
+        </div>
+        <p class="actions">
+          <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/pullsafe">View on GitHub</a>
+          <a class="button magnetic" href="#demo">Watch the demo</a>
+        </p>
+        <p class="note">Node.js 22 or later. No Docker daemon needed for a check. MIT licence.</p>
+      </div>
+      <div class="tracks glass" id="tracks">
+      <ul aria-label="Upgrade paths that pullsafe reports">
+        <li class="track open hops3">
+          <p class="track-head"><strong>MySQL 8.0 to 26.10</strong><span>two stops on the way</span></p>
+          <div class="line"><span class="stop">8.0</span><span class="stop via">8.4</span><span class="stop via">9.7</span><span class="stop">26.10</span><i class="puck" aria-hidden="true"></i></div>
+        </li>
+        <li class="track open hops2">
+          <p class="track-head"><strong>MongoDB 6.0 to 8.0</strong><span>one stop on the way</span></p>
+          <div class="line"><span class="stop">6.0</span><span class="stop via">7.0</span><span class="stop">8.0</span><i class="puck" aria-hidden="true"></i></div>
+        </li>
+        <li class="track open hops2">
+          <p class="track-head"><strong>Elasticsearch 7.17 to 9.6</strong><span>one stop on the way</span></p>
+          <div class="line"><span class="stop">7.17</span><span class="stop via">8.19</span><span class="stop">9.6</span><i class="puck" aria-hidden="true"></i></div>
+        </li>
+        <li class="track open hops1">
+          <p class="track-head"><strong>Redis 7 to 8</strong><span>in place, hard to undo</span></p>
+          <div class="line"><span class="stop">7</span><span class="stop">8</span><i class="puck" aria-hidden="true"></i></div>
+        </li>
+        <li class="track closed">
+          <p class="track-head"><strong>PostgreSQL 17 to 18</strong><span>dump and restore, or pg_upgrade</span></p>
+          <div class="line"><span class="stop">17</span><span class="stop">18</span><i class="puck" aria-hidden="true"></i></div>
+        </li>
+      </ul>
+        <div class="tally">
+          <p>Filled circles are versions you have to stop at.</p>
+          <button type="button" class="button" id="tracks-replay" hidden>Play again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="replay-title">
+    <div id="replay" class="stage">
+      <h2 id="replay-title" class="visually-hidden">Replay of the real output</h2>
+      <div class="tilt">
+        <div id="terminal">
+          <p class="fallback">The interactive replay needs JavaScript. Run <code>npx pullsafe</code> next to a compose file to see the report.</p>
+        </div>
+      </div>
+      <p class="stage-note">Captured by running the command on the sample projects in the repository. Pick a scene.</p>
+    </div>
+  </section>
+
+  <section id="paths" class="wrap section" aria-labelledby="paths-title">
+    <div class="head" data-reveal>
+      <h2 id="paths-title">PostgreSQL 18 moved the data. Your volume did not.</h2>
+      <p>The official image changed its data directory in version 18. A compose file written for 17 mounts a path the new image does not use, and the container stops with an error.</p>
+    </div>
+    <div class="mounts">
+      <article class="card" data-reveal>
+        <h3>postgres:17</h3>
+        <dl class="paths">
+          <div class="good"><dt>Data lives in</dt><dd><code>/var/lib/postgresql/data</code></dd></div>
+          <div class="good"><dt>Mount your volume at</dt><dd><code>/var/lib/postgresql/data</code></dd></div>
+          <div class="bad"><dt>Reported as data-path</dt><dd>A mount at <code>/var/lib/postgresql</code></dd></div>
+        </dl>
+        <p>One level too high and the data goes to an anonymous volume, which is not reused when the container is re-created.</p>
+      </article>
+      <article class="card" data-reveal>
+        <h3>postgres:18 and later</h3>
+        <dl class="paths">
+          <div class="good"><dt>Data lives in</dt><dd><code>/var/lib/postgresql/18/docker</code></dd></div>
+          <div class="good"><dt>Mount your volume at</dt><dd><code>/var/lib/postgresql</code></dd></div>
+          <div class="bad"><dt>Reported as data-path</dt><dd>A mount at <code>/var/lib/postgresql/data</code></dd></div>
+        </dl>
+        <p>The major version is part of the directory, so <code>pg_upgrade</code> can work inside one mount.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="features" class="wrap section" aria-labelledby="features-title">
+    <div class="head" data-reveal>
+      <h2 id="features-title">What it checks</h2>
+    </div>
+    <div class="bento">
+      <article class="card span4" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 14 4 4m0-4-4 4"/></svg>
+        <h3>Findings</h3>
+        <p>Errors make the exit code 1. Warnings do so only with <code>--strict</code>.</p>
+        <table class="findings">
+          <thead><tr><th scope="col">Finding</th><th scope="col">Meaning</th><th scope="col">Severity</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>version-jump</code></th><td>The image is in a later release series than the running version</td><td><span class="severity error">error</span></td></tr>
+            <tr><th scope="row"><code>downgrade</code></th><td>The image is older in a way the engine does not support in place</td><td><span class="severity error">error</span></td></tr>
+            <tr><th scope="row"><code>data-path</code></th><td>The volume is mounted where this PostgreSQL image does not keep its data</td><td><span class="severity error">error</span></td></tr>
+            <tr><th scope="row"><code>unresolved</code></th><td>The version could not be determined, so the exit code is 2</td><td><span class="severity warning">not checked</span></td></tr>
+            <tr><th scope="row"><code>floating-tag</code></th><td>The tag can move to another release series</td><td><span class="severity warning">warning</span></td></tr>
+            <tr><th scope="row"><code>no-baseline</code></th><td>No earlier version is known</td><td><span class="severity warning">warning</span></td></tr>
+            <tr><th scope="row"><code>data-not-mounted</code></th><td>No mount covers the PostgreSQL data directory</td><td><span class="severity warning">warning</span></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8.500 11h5M11 8.500v5"/></svg>
+        <h3>Looks up moving tags</h3>
+        <p>For <code>latest</code> or <code>mysql:8</code> it reads the image configuration from the registry, without logging in. No image is downloaded. A tag such as <code>postgres:17</code> needs no lookup.</p>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 13h7M9 17h5"/></svg>
+        <h3>Every rule has a source</h3>
+        <p>Each rule restates one official page and links to it. Where no page describes a step, the report says there is no confirmed rule.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>
+        <h3>Six engines</h3>
+        <p>The official <code>postgres</code>, <code>mysql</code>, <code>mariadb</code>, <code>mongo</code>, <code>redis</code> and <code>elasticsearch</code> images, plus <code>postgis/postgis</code>, <code>pgvector/pgvector</code> and <code>timescale/timescaledb</code>. Other images are skipped.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+        <h3>What it does not do</h3>
+        <p>It never pulls, starts, stops or migrates anything. It does not look into your data, and does not check settings, extensions or client libraries. Have a backup you have restored once.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="how-title">
+    <div class="head" data-reveal>
+      <h2 id="how-title">How it works</h2>
+    </div>
+    <ol class="steps" data-reveal>
+      <li><span class="num" aria-hidden="true">1</span><h3>Record</h3><p>While the stack runs, <code>pullsafe record</code> writes the running versions to a small file you can commit.</p></li>
+      <li><span class="num" aria-hidden="true">2</span><h3>Compare</h3><p>Before a pull it works out what each tag stands for now and compares that with the record.</p></li>
+      <li><span class="num" aria-hidden="true">3</span><h3>Stop or go</h3><p>Exit code 1 stops the pull and lists the documented steps. Exit code 0 lets it go on.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section" aria-labelledby="output-title">
+    <div class="head" data-reveal>
+      <h2 id="output-title">The whole report</h2>
+      <p>From the sample project <code>examples/jump</code>.</p>
+    </div>
+    <div class="outputs">
+      <figure class="console block wide" data-reveal>
+        <figcaption><code>pullsafe examples/jump/compose.yaml</code></figcaption>
+        <pre tabindex="0"><code><span class="d">SERVICE   IMAGE               ENGINE      NOW     PULL</span>
+db        postgres:18-alpine  PostgreSQL  17.6    18
+orders    mongo:8.0           MongoDB     6.0.20  8.0
+sessions  redis:7-alpine      Redis       7.4.5   7
+
+<span class="r">✗</span> <b>db  version-jump</b>
+  PostgreSQL jumps from 17.6 to 18. PostgreSQL refuses a data directory written by another major
+  version.
+  - Keep the tag on 17 until the data is moved
+  - Dump with pg_dumpall, start 18 on an empty volume and restore, or run pg_upgrade
+<span class="d">  https://www.postgresql.org/docs/current/upgrading.html</span>
+
+<span class="r">✗</span> <b>db  data-path</b>
+  the volume is mounted at /var/lib/postgresql/data, but this image keeps its data in
+  /var/lib/postgresql/18/docker
+  - Mount the volume at /var/lib/postgresql once the data has been moved to the new layout
+<span class="d">  https://github.com/docker-library/docs/blob/master/postgres/content.md#pgdata</span>
+<span class="d">  https://github.com/docker-library/postgres/blob/master/docker-entrypoint.sh</span>
+
+<span class="r">✗</span> <b>orders  version-jump</b>
+  MongoDB jumps from 6.0.20 to 8.0. MongoDB cannot skip a release series.
+  path: 6.0.20 -&gt; 7.0 -&gt; 8.0
+  - Back up the data before the pull
+  - Upgrade to each listed version in turn
+  - Before each step, check that featureCompatibilityVersion matches the running version
+<span class="d">  https://www.mongodb.com/docs/manual/release-notes/8.0-upgrade-standalone/</span>
+
+<span class="r">3 errors</span>, 0 warnings in 3 database services</code></pre>
+      </figure>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section" aria-labelledby="install-title">
+    <div class="head" data-reveal>
+      <h2 id="install-title">Put it in front of the pull</h2>
+    </div>
+    <div class="tabs glass" data-tabs data-reveal>
+      <div class="panel" id="panel-server">
+        <h3>On the server</h3>
+        <p>Record once while the stack runs, then check before every pull. The record holds names and versions, no environment values.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-server">docker inspect $(docker compose ps -q) | npx pullsafe record --inspect -
+npx pullsafe &amp;&amp; docker compose pull</code></pre>
+          <button type="button" class="copy" data-copy="snippet-server" aria-label="Copy the server commands">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-once">
+        <h3>One-off</h3>
+        <p>Name the running version yourself, without a record.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-once">npx pullsafe --from db=16.4</code></pre>
+          <button type="button" class="copy" data-copy="snippet-once" aria-label="Copy the one-off command">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-merged">
+        <h3>Several files</h3>
+        <p>Let compose merge overrides, <code>include</code> and <code>extends</code> first.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-merged">docker compose config | npx pullsafe -</code></pre>
+          <button type="button" class="copy" data-copy="snippet-merged" aria-label="Copy the command for several files">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-pr">
+        <h3>Pull requests</h3>
+        <p>Compare with the compose file on the target branch in GitHub Actions.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-pr">- uses: actions/checkout@v7
+  with:
+    fetch-depth: 0
+- uses: actions/setup-node@v7
+  with:
+    node-version: 24
+- run: git show "origin/$GITHUB_BASE_REF:compose.yaml" &gt; "$RUNNER_TEMP/base.yaml"
+- run: npx pullsafe --base "$RUNNER_TEMP/base.yaml"</code></pre>
+          <button type="button" class="copy" data-copy="snippet-pr" aria-label="Copy the workflow steps">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap section" aria-labelledby="demo-title">
+    <div class="head" data-reveal>
+      <h2 id="demo-title">Watch it run</h2>
+    </div>
+    <div class="video ring" data-reveal>
+      <video controls muted playsinline preload="metadata" poster="poster.jpg?v=1" width="1920" height="1080">
+        <source src="demo.mp4?v=1" type="video/mp4">
+        <p>Your browser cannot play this video. <a href="demo.mp4?v=1">Download the demo (MP4)</a>.</p>
+      </video>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap section narrow" aria-labelledby="faq-title">
+    <div class="head" data-reveal>
+      <h2 id="faq-title">Common questions</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details><summary>Does it need Docker?</summary><p>Not for a check. It reads the compose file and, for tags that can move, the registry. Only the <code>docker inspect</code> command that feeds <code>pullsafe record</code> needs a running stack.</p></details>
+      <details><summary>What if it cannot tell a version?</summary><p>The service is listed as not checked and the exit code is 2, so an incomplete check never looks like a pass.</p></details>
+      <details><summary>Does it work offline?</summary><p>Yes, with <code>--offline</code>. Tags that name the release series are checked as usual; tags such as <code>latest</code> are listed as not checked.</p></details>
+      <details><summary>Does it work with private registries?</summary><p>Not with ones that need a login. Use a tag that names the release series; it needs no lookup.</p></details>
+      <details><summary>Why is a supported in-place upgrade still an error?</summary><p>Because there is no simple way back. The report says that it is supported. Once you have upgraded on purpose, run <code>pullsafe record</code> again.</p></details>
+      <details><summary>Were the upgrade paths tested on real servers?</summary><p>The PostgreSQL 17 and 18 behaviour is checked against real containers in CI. The other paths are taken from the vendors' documentation, which each finding links to.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="ring cta" data-reveal>
+      <div class="cta-inner">
+        <h2 id="cta-title">Check your compose file now.</h2>
+        <p>A wrong or missing rule, with a link to the official page, is the most useful report you can send.</p>
+        <div class="console compact">
+          <pre tabindex="0"><code id="cta-command">npx pullsafe</code></pre>
+          <button type="button" class="copy" data-copy="cta-command" aria-label="Copy the npx command">Copy</button>
+        </div>
+        <p class="actions">
+          <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/pullsafe">View on GitHub</a>
+          <a class="button magnetic" href="https://github.com/UjwalAKrishna/pullsafe/issues">Report an issue</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>pullsafe is released under the <a href="https://github.com/UjwalAKrishna/pullsafe/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/pullsafe">GitHub</a></li>
+      <li><a href="https://www.npmjs.com/package/pullsafe">npm</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/pullsafe/issues">Issues</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/pullsafe/releases">Releases</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/pullsafe#readme">Documentation</a></li>
+    </ul>
+  </div>
+</footer>
+<p id="status" class="visually-hidden" role="status"></p>
+</body>
+</html>

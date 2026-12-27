@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
   assessChange,
@@ -191,5 +192,15 @@ test("the PostgreSQL data path is compared with the mounts", () => {
     const problem = checkPostgresDataPath(v(version), directory, mounts);
     const label = `${version} ${directory} ${mounts.join(",")}`;
     assert.equal(problem?.kind ?? null, expected, label);
+  }
+});
+
+test("the README lists every rule with its source", async () => {
+  const readme = await readFile(
+    new URL("../README.md", import.meta.url),
+    "utf8",
+  );
+  for (const [id, rule] of Object.entries(RULES)) {
+    assert.ok(readme.includes(`[\`${id}\`](${rule.source})`), id);
   }
 });

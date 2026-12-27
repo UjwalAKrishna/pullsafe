@@ -47,7 +47,7 @@ refused() {
 }
 
 echo "== the real 18 image refuses the old mount"
-refused "unused mount/volume" "18 did not refuse the mount at /var/lib/postgresql/data"
+refused "there appears to be PostgreSQL data in" "18 did not refuse the mount at /var/lib/postgresql/data"
 
 echo "== the real 18 server refuses a data directory from 17"
 docker compose down --timeout 1

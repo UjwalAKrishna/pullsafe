@@ -13,7 +13,11 @@ export function summarise(report: Report): Summary {
   const count = (severity: Severity) =>
     report.findings.filter((finding) => finding.severity === severity).length;
   return {
-    services: report.services.length,
+    // A service whose image could not be read is not in the list, but it was looked at.
+    services: new Set([
+      ...report.services.map((service) => service.name),
+      ...report.findings.map((finding) => finding.service),
+    ]).size,
     errors: count("error"),
     warnings: count("warning"),
     unresolved: count("incomplete"),

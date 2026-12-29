@@ -1,0 +1,89 @@
+{
+  "product": "pullsafe",
+  "tagline": "Know before docker compose pull breaks a database.",
+  "install": "npx pullsafe",
+  "url": "https://pullsafe-cli.pages.dev",
+  "accent": "#a3e635",
+  "og": {
+    "command": "npx pullsafe",
+    "text": "\u001b[2mSERVICE  IMAGE               ENGINE      NOW   PULL\u001b[0m\ndb       postgres:18-alpine  PostgreSQL  17.6  18\n\n\u001b[31m✗\u001b[0m \u001b[1mdb  version-jump\u001b[0m\n  PostgreSQL jumps from 17.6 to 18. PostgreSQL refuses a data directory written by another major\n  version.\n\n\u001b[31m✗\u001b[0m \u001b[1mdb  data-path\u001b[0m\n  the volume is mounted at /var/lib/postgresql/data, but this image keeps its data in\n  /var/lib/postgresql/18/docker"
+  },
+  "scenes": [
+    {
+      "title": "Stop the pull",
+      "caption": "PostgreSQL 17 is running. The compose file now says 18 and still mounts the old path.",
+      "hold": 9500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx pullsafe && docker compose pull"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[2mSERVICE  IMAGE               ENGINE      NOW   PULL\u001b[0m\ndb       postgres:18-alpine  PostgreSQL  17.6  18\n\n\u001b[31m✗\u001b[0m \u001b[1mdb  version-jump\u001b[0m\n  PostgreSQL jumps from 17.6 to 18. PostgreSQL refuses a data directory written by another major\n  version.\n  - Keep the tag on 17 until the data is moved\n  - Dump with pg_dumpall, start 18 on an empty volume and restore, or run pg_upgrade\n  \u001b[2mhttps://www.postgresql.org/docs/current/upgrading.html\u001b[0m\n\n\u001b[31m✗\u001b[0m \u001b[1mdb  data-path\u001b[0m\n  the volume is mounted at /var/lib/postgresql/data, but this image keeps its data in\n  /var/lib/postgresql/18/docker\n  - Mount the volume at /var/lib/postgresql once the data has been moved to the new layout\n  \u001b[2mhttps://github.com/docker-library/docs/blob/master/postgres/content.md#pgdata\u001b[0m\n  \u001b[2mhttps://github.com/docker-library/postgres/blob/master/docker-entrypoint.sh\u001b[0m\n\n\u001b[31m2 errors\u001b[0m, 0 warnings in 1 database service\n"
+        }
+      ]
+    },
+    {
+      "title": "See what a moving tag means today",
+      "caption": "latest and mysql:8 are looked up in the registry. No image is downloaded.",
+      "hold": 6500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx pullsafe --from db=17.6 --from shop=8.0.40 --json > report.json"
+        },
+        {
+          "type": "command",
+          "text": "jq -c '.services[] | {image, from, to}' report.json"
+        },
+        {
+          "type": "output",
+          "text": "{\"image\":\"postgres:latest\",\"from\":\"17.6\",\"to\":\"19.0\"}\n{\"image\":\"mysql:8\",\"from\":\"8.0.40\",\"to\":\"8.4.13.1\"}\n"
+        }
+      ]
+    },
+    {
+      "title": "Get the stops in between",
+      "caption": "MongoDB 6.0 cannot go straight to 8.0. The report lists the version to stop at.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx pullsafe --json | jq -c '.findings[] | {service, kind, via}'"
+        },
+        {
+          "type": "output",
+          "text": "{\"service\":\"db\",\"kind\":\"version-jump\",\"via\":[]}\n{\"service\":\"db\",\"kind\":\"data-path\",\"via\":[]}\n{\"service\":\"orders\",\"kind\":\"version-jump\",\"via\":[\"7.0\"]}\n"
+        }
+      ]
+    },
+    {
+      "title": "Nothing to stop",
+      "caption": "When every database stays in its series, the exit code is 0 and the pull goes on.",
+      "hold": 4500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx pullsafe"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[2mSERVICE  IMAGE                                                ENGINE         NOW    PULL\u001b[0m\ndb       postgres:17                                          PostgreSQL     17.6   17\nsearch   docker.elastic.co/elasticsearch/elasticsearch:9.5.9  Elasticsearch  9.5.2  9.5.9\n\n0 errors, 0 warnings in 2 database services\n"
+        },
+        {
+          "type": "pause",
+          "ms": 700
+        },
+        {
+          "type": "command",
+          "text": "echo \"exit code $?\""
+        },
+        {
+          "type": "output",
+          "text": "exit code 0\n"
+        }
+      ]
+    }
+  ]
+}

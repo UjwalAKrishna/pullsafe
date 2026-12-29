@@ -92,4 +92,4 @@ the real Docker Hub registry read-only, and a real PostgreSQL container on the L
 the PostgreSQL 18 mount rule against the image itself.
 
 ## 7. Release and site
-npm through `release.yml` on a `v*` tag; static site in `website/` for Cloudflare Pages project `pullsafe`.
+npm through `release.yml` on a `v*` tag; static site in `website/` for Cloudflare Pages project `pullsafe-cli` (`pullsafe.pages.dev` belongs to an unrelated project).
